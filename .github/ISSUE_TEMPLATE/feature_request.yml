@@ -1,0 +1,40 @@
+name: OEM support request
+description: Request support for a new vendor, ROM, or settings flow.
+title: "[Feature]: "
+labels:
+  - enhancement
+  - oem-support
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to request support for a new vendor or ROM flow.
+  - type: input
+    id: vendor
+    attributes:
+      label: OEM / vendor
+      placeholder: e.g. Huawei, vivo, OPPO
+    validations:
+      required: true
+  - type: input
+    id: rom_version
+    attributes:
+      label: ROM / system version
+      placeholder: e.g. HarmonyOS 4, ColorOS 14
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Why is this support needed?
+      placeholder: Describe the app scenario affected by this OEM behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: settings_details
+    attributes:
+      label: Known settings path, screenshots, or references
+      placeholder: Share any screenshots, paths, or external references that can help verify the flow.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional notes
+      placeholder: Any other context that would help maintainers evaluate the request.

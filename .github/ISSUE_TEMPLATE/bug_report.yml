@@ -1,0 +1,81 @@
+name: OEM compatibility bug
+description: Report a device- or ROM-specific navigation or status-check problem.
+title: "[Bug]: "
+labels:
+  - bug
+  - oem-compatibility
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an OEM compatibility issue.
+
+        Please include device and ROM details. This project depends on reproducible vendor-specific reports.
+  - type: input
+    id: device_brand
+    attributes:
+      label: Device brand
+      placeholder: Xiaomi / Honor / vivo / OPPO / Samsung
+    validations:
+      required: true
+  - type: input
+    id: device_model
+    attributes:
+      label: Device model
+      placeholder: e.g. Redmi K70, Honor 100
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android version
+      placeholder: e.g. Android 14
+    validations:
+      required: true
+  - type: input
+    id: rom_version
+    attributes:
+      label: OEM ROM version
+      placeholder: e.g. MIUI 12, Magic OS 9.0
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: What failed?
+      options:
+        - Could not navigate to the settings page
+        - Navigated successfully but status check was wrong
+        - Both navigation and status check failed
+        - Documentation is outdated
+    validations:
+      required: true
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected behavior
+      placeholder: Describe what you expected the app to do.
+    validations:
+      required: true
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Actual behavior
+      placeholder: Describe what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: settings_path
+    attributes:
+      label: Actual settings path or page title
+      placeholder: Describe the real path in the OEM settings app if you know it.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recordings
+      placeholder: Paste screenshots, screen recordings, or links here.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or additional context
+      placeholder: Include stack traces, logcat excerpts, or any extra context.

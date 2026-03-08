@@ -1,52 +1,177 @@
-# LegitKeepAlive - 安卓应用合法保活解决方案
+# LegitKeepAlive
 
-## 🧐 项目背景
+An open-source Android toolkit for lawful background reliability on fragmented OEM ROMs.
 
-在复杂的安卓生态中，尤其是面对国内各大厂商（OEM）高度定制的操作系统，开发者常常会遇到一个棘手的问题：应用在后台运行时，容易被系统的省电策略“杀死”，导致推送、定位、定时任务等功能无法正常工作。
+`LegitKeepAlive` helps apps keep notifications, location updates, sync jobs, and scheduled work running more reliably on heavily customized Android systems without private APIs, process abuse, or undocumented keep-alive tricks.
 
-`LegitKeepAlive` 旨在解决这一痛点。本项目**不使用任何黑科技或非公开API**，而是提供了一套**合法的、以用户为中心**的解决方案。其核心思想是友好地引导用户**手动**前往系统设置页面，授予应用在后台持续运行所需的权限，从而实现“合法保活”。
+本项目面向 Android 碎片化厂商生态，提供一套“合法保活”方案：通过检测厂商与系统版本、加载配置化规则、检查权限状态，并引导用户跳转到正确的系统设置页面，提升后台运行相关能力的可用性。
 
-## ✨ 方案特性
+## Why This Project Exists
 
-* **配置驱动**: 无需修改代码，只需在 `assets` 目录中添加或修改 JSON 配置文件，即可轻松适配新的手机厂商和操作系统版本。
-* **智能适配**: 方案会自动检测设备的厂商和系统版本，加载最匹配的配置，向用户展示最有效的设置项。
-* **精确跳转**: 能够精准地构建 `Intent`，将用户一键引导至系统深层的设置页面（如小米的“神隐模式”、荣耀的“应用启动管理”等），极大提升了用户体验。
-* **状态检测**: 集成了对标准及非标准权限的状态检测，能够向用户清晰地展示哪些设置项已经完成，哪些尚待开启。
-* **架构清晰**: 采用 MVVM 架构，将数据层（Repository）、逻辑层（ViewModel）和 UI 层（Activity）清晰地分离，便于开发者理解、集成或二次开发。
-* **厂商兼容层**: 内置了针对特定厂商（如小米、荣耀）的帮助类 (`OemPermissionHelper`)，用于处理非标准的权限检查。
+Android developers often hit the same production problem on OEM ROMs:
 
-## 🚀 工作原理
+- background tasks are throttled aggressively
+- notifications become unreliable
+- location, sync, and scheduled work stop after the app is killed
+- every vendor exposes different settings pages and permission models
 
-本解决方案的整套流程如下：
+Most workarounds in the wild rely on undocumented behavior or user-hostile hacks. `LegitKeepAlive` takes the opposite path:
 
-1.  **识别设备**: 通过 `Build.MANUFACTURER` 获取设备厂商。
-2.  **加载配置**: `SettingsRepository` 根据厂商名加载对应的 JSON 文件（如 `xiaomi.json`），若无专属配置则加载 `default.json`。
-3.  **匹配版本**: 如果配置文件中定义了特定系统版本的设置 (`version_specifics`)，`MainViewModel` 会读取系统属性，匹配最合适的设置列表。
-4.  **展示UI**: `MainActivity` 从 `ViewModel` 获取设置列表，并通过 `RecyclerView` 渲染出来。同时，通过 `StatusCheckerRegistry` 检查各项设置的当前状态，更新UI。
-5.  **引导跳转**: 当用户点击某个设置项时，`MainActivity` 会根据该项在 JSON 中配置的 `intent` 信息（`action` 或 `component`）构建 `Intent`，并启动 `Activity`，从而将用户带到目标设置页。
+- no private APIs
+- no hidden background execution tricks
+- no fake foreground abuse
+- no bypass of platform policy
 
-## 🛠️ 如何集成到你的项目
+Instead, it provides a reusable compatibility layer that helps developers guide users to the right settings in a transparent and maintainable way.
 
-开发者可以参考本项目的实现，将这套解决方案集成到自己的应用中。
+## What It Does
 
-1.  **拷贝核心模块**:
-    * 将 `util`、`model`、`enumid`、`data` 和 `ui` 包下的所有代码拷贝到你的项目中。
-    * 将 `permission` 包下的权限处理逻辑拷贝过去，或者根据你的项目需求进行调整。
-    * 拷贝 `assets` 目录下的所有 JSON 配置文件作为基础。
+- Detects OEM and relevant system version details.
+- Loads JSON-based vendor rules from `assets/`.
+- Matches the most appropriate settings flow for the current device.
+- Checks the status of standard and OEM-specific permissions where possible.
+- Deep-links users into the correct settings pages.
+- Keeps the adaptation layer configuration-driven, so new vendors and ROM versions can be added without rewriting the whole app.
 
-2.  **添加依赖**: 参考 `app/build.gradle.kts` 和 `gradle/libs.versions.toml`，确保添加了 `lifecycle-viewmodel`、`kotlinx-serialization-json` 和 `XXPermissions` 等必要的依赖。
+## Project Highlights
 
-3.  **创建引导页面**:
-    * 在你的应用中创建一个类似 `MainActivity` 的页面。
-    * 在该页面中，实例化 `MainViewModel`，观察其 `LiveData`，并将设置列表展示给用户。
-    * 实现列表项的点击逻辑，调用 `executeNavigation` 方法来跳转到系统设置。
+- Configuration-driven OEM support
+- MVVM-based Android app structure
+- Deep-link navigation to vendor settings pages
+- Permission and status inspection helpers
+- Extensible vendor adaptation model
+- Public base for future issue triage and compatibility tooling
 
-4.  **自定义和扩展**:
-    * 通过修改或添加 `assets` 目录下的 JSON 文件来适配更多设备。
-    * 你可以轻松地在 `StatusCheckerRegistry` 中为新的 `SettingId` 添加状态检查逻辑。
+## Supported OEM Coverage
 
-## 📱 已支持的配置
+Current public support is documented in [docs/oem-support-matrix.md](docs/oem-support-matrix.md).
 
-* **小米 (xiaomi)**: 适配至 MIUI 12。
-* **荣耀 (honor)**: 适配至 Magic OS 9.x。
-* **通用安卓 (default)**: 为其他未特定适配的设备提供基础的保活设置项。
+At the moment, the repository includes:
+
+- Xiaomi / MIUI flows
+- Honor / Magic OS flows
+- Default Android fallback flows
+
+## Repository Structure
+
+```text
+.
+├── app/
+│   ├── src/main/assets/           # OEM JSON rules
+│   ├── src/main/java/com/ght/
+│   │   ├── keepalive/             # UI, models, utils, adapters
+│   │   └── repository/            # config loading and data access
+│   └── src/main/res/              # layouts, strings, themes, drawables
+├── docs/                          # support matrix and maintainer docs
+├── gradle/                        # wrapper and version catalog
+└── README.md
+```
+
+## How It Works
+
+1. The app identifies the current OEM using `Build.MANUFACTURER`.
+2. `SettingsRepository` loads the matching JSON file from `assets/`.
+3. `MainViewModel` resolves version-specific entries when present.
+4. `MainActivity` renders the checklist-style UI through `RecyclerView`.
+5. `StatusCheckerRegistry` evaluates what is already enabled.
+6. Clicking an item builds an `Intent` from the JSON rule and opens the target settings page.
+
+## Tech Stack
+
+- Kotlin + Android SDK
+- MVVM
+- AndroidX Lifecycle
+- Kotlin Serialization
+- XXPermissions
+- Timber
+
+Minimum SDK is currently `26`.
+
+## Running The Demo
+
+1. Open the project in Android Studio.
+2. Sync Gradle dependencies.
+3. Run the `app` module on a physical Android device.
+4. Test on OEM devices when possible, because vendor behavior differs significantly from emulators.
+
+## Integrating Into Your Own App
+
+If you want to reuse the approach in another Android project:
+
+1. Copy the core modules related to models, repository, utilities, status checking, and UI flow.
+2. Copy the JSON files under `app/src/main/assets/`.
+3. Wire your own entry page to a `ViewModel` similar to `MainViewModel`.
+4. Extend `StatusCheckerRegistry` for any new permission or OEM-specific check.
+5. Add or refine vendor JSON configs as new devices are reported.
+
+## Adding A New OEM Or ROM Version
+
+The intended workflow is:
+
+1. Create or extend an OEM JSON file in `app/src/main/assets/`.
+2. Add version-specific settings entries if the ROM changes navigation paths.
+3. Add or update status-check logic when the setting can be programmatically verified.
+4. Validate the navigation path on real hardware.
+5. Document the result in [docs/oem-support-matrix.md](docs/oem-support-matrix.md).
+
+## Maintainer Workflow
+
+This repository is being shaped toward a real maintainer workflow for fragmented Android compatibility work:
+
+- structured OEM bug reports
+- reproducible device metadata collection
+- config-driven vendor adaptation
+- public compatibility tracking
+- future automation for issue triage and config proposal review
+
+To support that, the repo now includes:
+
+- bug report templates tailored for OEM / ROM debugging
+- feature request templates for new vendor support
+- a pull request template for compatibility changes
+
+## Roadmap
+
+The current roadmap is documented in [docs/maintainer-roadmap.md](docs/maintainer-roadmap.md).
+
+Near-term priorities:
+
+- expand OEM coverage beyond Xiaomi and Honor
+- improve version-specific rule matching
+- strengthen status-check coverage
+- collect reproducible device reports in a consistent format
+- add maintainer automation around compatibility triage
+
+## Contributing
+
+Contributions are welcome, especially for:
+
+- OEM-specific settings paths
+- ROM version verification
+- permission status checks
+- documentation improvements
+- issue reproduction details from real devices
+
+Before opening a PR:
+
+- confirm the device brand and ROM version
+- include screenshots when a settings path changes
+- describe whether the setting was only navigable or also programmatically checkable
+- update the support matrix when behavior changes
+
+## Filing Issues
+
+When reporting a compatibility problem, please include:
+
+- device brand and model
+- Android version
+- OEM ROM version
+- target settings page or screenshot
+- whether navigation failed, status detection failed, or both
+- any relevant logs
+
+Using the included GitHub issue template will make triage much faster.
+
+## Open Source Status
+
+This repository is public and maintained as an open-source compatibility toolkit intended to reduce repeated OEM adaptation work across Android teams.
