@@ -38,7 +38,7 @@ The following vendors are strong candidates for future support:
 
 When adding or changing support:
 
-1. update the corresponding JSON under `app/src/main/assets/`
+1. update the corresponding JSON under `keepalive-core/src/main/assets/legitkeepalive/`
 2. update any status-check helper logic if needed
 3. validate on real hardware where possible
 4. update this matrix with the latest status and notes

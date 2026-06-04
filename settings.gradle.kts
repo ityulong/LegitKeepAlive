@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "KeepAlive"
 include(":app")
- 
+include(":keepalive-core")
