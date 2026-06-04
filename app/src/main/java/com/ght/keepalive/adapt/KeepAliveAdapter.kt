@@ -9,13 +9,12 @@ import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.ght.keepalive.R
-import com.ght.keepalive.enumid.SettingId
-import com.ght.keepalive.model.SettingItem
+import io.github.ityulong.legitkeepalive.KeepAliveRecommendation
 
 class KeepAliveAdapter(
-    private val items: List<SettingItem>,
-    private val statusChecker: (SettingId) -> Boolean,
-    private val onItemClick: (SettingItem) -> Unit
+    private val items: List<KeepAliveRecommendation>,
+    private val statusChecker: (KeepAliveRecommendation) -> Boolean?,
+    private val onItemClick: (KeepAliveRecommendation) -> Unit
 ) : RecyclerView.Adapter<KeepAliveAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -37,19 +36,16 @@ class KeepAliveAdapter(
         holder.title.text = item.title
         holder.description.text = item.description
 
-        if (item.is_checkable) {
+        val isEnabled = statusChecker(item)
+        if (isEnabled != null) {
             holder.checkbox.visibility = View.VISIBLE
             holder.arrow.visibility = View.GONE
-
-            val isEnabled = statusChecker(item.id)
             holder.checkbox.isChecked = isEnabled
-
-            holder.container.setOnClickListener { onItemClick(item) }
         } else {
             holder.checkbox.visibility = View.GONE
             holder.arrow.visibility = View.VISIBLE
-            holder.container.setOnClickListener { onItemClick(item) }
         }
+        holder.container.setOnClickListener { onItemClick(item) }
     }
 
     override fun getItemCount() = items.size
