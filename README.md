@@ -175,3 +175,7 @@ Using the included GitHub issue template will make triage much faster.
 ## Open Source Status
 
 This repository is public and maintained as an open-source compatibility toolkit intended to reduce repeated OEM adaptation work across Android teams.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
