@@ -1,12 +1,22 @@
 package io.github.ityulong.legitkeepalive.internal
 
+import java.lang.reflect.Method
+
 internal object SystemPropertyReader {
 
-    fun get(key: String): String? {
+    private val getMethod: Method? by lazy {
+        runCatching {
+            Class.forName("android.os.SystemProperties")
+                .getMethod("get", String::class.java, String::class.java)
+        }.getOrNull()
+    }
+
+    fun get(key: String): String? = getWithMethod(key, getMethod)
+
+    internal fun getWithMethod(key: String, method: Method?): String? {
+        val propertyMethod = method ?: return null
         return runCatching {
-            val systemProperties = Class.forName("android.os.SystemProperties")
-            val get = systemProperties.getMethod("get", String::class.java, String::class.java)
-            (get.invoke(null, key, "") as? String)?.takeIf(String::isNotBlank)
+            (propertyMethod.invoke(null, key, "") as? String)?.takeIf(String::isNotBlank)
         }.getOrNull()
     }
 }
